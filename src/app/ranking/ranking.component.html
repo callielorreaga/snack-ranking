@@ -1,0 +1,66 @@
+<div class="ranking-app" cdkDropListGroup>
+  <header class="header">
+    @if (isEditingTitle()) {
+      <div class="title-edit">
+        <input
+          type="text"
+          [ngModel]="editedTitle()"
+          (ngModelChange)="editedTitle.set($event)"
+          (keydown.enter)="saveTitle()"
+          (keydown.escape)="cancelEditTitle()"
+          (blur)="saveTitle()"
+          class="title-input"
+          autofocus
+        />
+      </div>
+    } @else {
+      <h1 class="title" (click)="startEditTitle()">{{ listTitle() }}</h1>
+    }
+    <div class="actions">
+      <button type="button" class="btn btn-reset" (click)="reset()">Reset</button>
+      <button type="button" class="btn btn-share" (click)="shareList()">Share My List</button>
+    </div>
+  </header>
+
+  <div class="share-area">
+    <div class="share-title">{{ listTitle() }}</div>
+    <div class="tier-rows">
+      @for (tierId of tierIds; track tierId) {
+        <div
+          class="tier-row"
+          [attr.data-tier]="tierId"
+          cdkDropList
+          [id]="tierId"
+          [cdkDropListData]="getTierSnacks(tierId)"
+          (cdkDropListDropped)="dropTier(tierId, $event)"
+        >
+          <span class="tier-label">{{ tierId }}</span>
+          <div class="tier-cards">
+            @for (snack of getTierSnacks(tierId); track snack.id) {
+              <div class="snack-card" cdkDrag [cdkDragData]="snack">
+                <span class="snack-name">{{ snack.name }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <section class="pool-section">
+    <h2 class="pool-heading">Snack pool — drag into a tier</h2>
+    <div
+      class="pool-grid"
+      cdkDropList
+      id="pool"
+      [cdkDropListData]="pool()"
+      (cdkDropListDropped)="dropPool($event)"
+    >
+      @for (snack of pool(); track snack.id) {
+        <div class="snack-card pool-card" cdkDrag [cdkDragData]="snack">
+          <span class="snack-name">{{ snack.name }}</span>
+        </div>
+      }
+    </div>
+  </section>
+</div>
